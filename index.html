@@ -2,22 +2,26 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDV da cafeteria</title>
+<title>Carioca Café</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c1a17;--card:#142923;--line:#28463d;--ink:#f3f7f4;--soft:#9db8ae;--gold:#f2b84b;--on:#1c1404}
+:root{color-scheme:light;--bg:#f3e9d7;--card:#fffaf0;--line:#d9c3a0;--ink:#14284b;--soft:#5b6478;--gold:#14284b;--on:#fff4de;--madeira:#8a5a2b}
 *{box-sizing:border-box}
-body{font:16px Sora,system-ui,sans-serif;background:radial-gradient(120% 50% at 50% 0,#1d4a3d,var(--bg) 70%) fixed,var(--bg);color:var(--ink);max-width:680px;margin:auto;padding:0 16px 40px}
-h1{font-size:1.7rem;font-weight:800;margin:0;padding:24px 0 16px}h1::before{content:"☕ "}
+body{font:16px Sora,system-ui,sans-serif;background:radial-gradient(120% 45% at 50% 0,#ffdfa6,var(--bg) 70%) fixed,var(--bg);color:var(--ink);max-width:680px;margin:auto;padding:0 16px 40px}
+h1{font-size:1.7rem;font-weight:800;margin:0;padding:24px 0 16px}h1 small{display:block;font:400 .8rem Sora,sans-serif;letter-spacing:.04em;color:var(--madeira)}
+h1::after{content:"";display:block;height:14px;margin-top:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='14'%3E%3Cpath d='M0 7Q12-3 24 7T48 7' fill='none' stroke='%2314284b' stroke-width='3'/%3E%3C/svg%3E")}
 h2{font-size:1rem;margin:28px 0 10px;color:var(--soft)}
 button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:4px 0;transition:transform .1s}
 button:active{transform:scale(.96)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
-input{width:100%}
+input,#setor{width:100%}
+select{font:inherit;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#abas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}#abas .ativa{background:var(--gold);color:var(--on)}
+.pedido{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--madeira);border-radius:14px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
 form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;font-weight:800}
 #nfc{width:100%;padding:20px;font-weight:800;border:2px dashed var(--gold);color:var(--gold)}
 #abertas{display:flex;gap:8px;overflow-x:auto;margin:10px 0}#abertas button{flex:none;border-radius:99px}
 #abertas .ativa,#formas .ativa{background:var(--gold);color:var(--on);font-weight:800}
-#conta{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:4px 16px 16px;margin-top:14px;box-shadow:0 12px 30px #0006}
+#conta{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:4px 16px 16px;margin-top:14px;box-shadow:0 10px 24px #6b431f33}
 #conta h2{color:var(--ink);margin-top:14px}
 #itens div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}
 #total{font-size:2.6rem;font-weight:800;color:var(--gold);text-align:right;margin:12px 0}
@@ -35,7 +39,7 @@ form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;fo
 </style>
 </head>
 <body>
-<h1>PDV da cafeteria</h1>
+<h1>Carioca Café<small>Foz do Iguaçu</small></h1>
 <p id="msg" role="status"></p>
 <form id="login">
 <input id="email" type="email" placeholder="E-mail" required>
@@ -43,6 +47,9 @@ form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;fo
 <button>Entrar</button>
 </form>
 <div id="app" hidden>
+<nav id="abas"></nav>
+<section id="producao" hidden></section>
+<div id="salao">
 <button id="nfc">Ativar leitura NFC</button>
 <form id="abrir"><input id="num" inputmode="numeric" placeholder="Número da comanda" required> <button>Abrir</button></form>
 <div id="abertas"></div>
@@ -58,8 +65,9 @@ form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;fo
 <div id="menu" class="grid"></div>
 <div id="gerir">
 <h2>Gerenciar produtos</h2>
-<form id="novo"><input id="nome" placeholder="Novo produto" required> <input id="preco" type="number" step="0.01" min="0.01" placeholder="Preço" required> <button>Cadastrar</button></form>
+<form id="novo"><input id="nome" placeholder="Novo produto" required> <input id="preco" type="number" step="0.01" min="0.01" placeholder="Preço" required> <select id="setor"><option value="">Balcão (não vai para preparo)</option><option value="cozinha">Cozinha</option><option value="bar">Bar</option></select> <button>Cadastrar</button></form>
 <div id="lista"></div>
+</div>
 </div>
 <button id="sair">Sair da conta</button>
 <h2 id="dia"></h2>
@@ -96,8 +104,28 @@ function desenhar(){
  $('abertas').replaceChildren(...Object.keys(comandas).map(n=>Object.assign(btn('Comanda '+n,()=>{atual=n;desenhar()}),{className:n===atual?'ativa':''})));
  const l=comandas[atual]||[];
  $('titulo').textContent=atual?'Comanda '+atual:'Nenhuma comanda escolhida';
- $('itens').replaceChildren(...l.map(i=>{const d=document.createElement('div');d.append(`${i.qtd}× ${i.nome} ${brl(i.preco*i.qtd)} `,btn('Tirar 1',()=>mudar(atual,x=>x.find(y=>y.nome===i.nome&&y.preco===i.preco).qtd--)));return d}));
+ $('itens').replaceChildren(...l.map(i=>{const d=document.createElement('div');d.append(`${i.qtd}× ${i.nome} ${brl(i.preco*i.qtd)}${i.status?' · '+NOMES[i.status]:''} `,btn('Tirar 1',()=>tirar(atual,i)));return d}));
  $('total').textContent=brl(soma(l));
+ producao();
+}
+const NOMES={novo:'Novo pedido',preparo:'Em preparação',pronto:'Pronto',entregue:'Entregue'};
+const PROXIMO={novo:'preparo',preparo:'pronto',pronto:'entregue'};
+const mesmo=(a,b)=>b.id?a.id===b.id:a.nome===b.nome&&a.preco===b.preco;
+function tirar(n,item){
+ return mudar(n,l=>{const i=l.find(x=>mesmo(x,item));if(!i)return;
+  if(i.status&&i.status!=='novo'){
+   if(!document.body.classList.contains('admin'))throw new Error('item já em preparo: chame o administrador');
+  }
+  i.qtd--});
+}
+let aba='salao';
+function producao(){
+ $('salao').hidden=aba!=='salao';$('producao').hidden=aba==='salao';
+ $('abas').replaceChildren(...[['salao','Salão'],['cozinha','Cozinha'],['bar','Bar']].map(([v,t])=>Object.assign(btn(t,()=>{aba=v;producao()}),{className:v===aba?'ativa':''})));
+ const fila=Object.entries(comandas).flatMap(([n,l])=>l.filter(i=>i.setor===aba&&PROXIMO[i.status]).map(i=>[n,i]));
+ $('producao').replaceChildren(...fila.map(([n,i])=>{const d=document.createElement('div');d.className='pedido';
+  d.append(`Comanda ${n}: ${i.qtd}× ${i.nome} (${NOMES[i.status]})`,btn(NOMES[PROXIMO[i.status]],()=>mudar(n,l=>{const x=l.find(y=>y.id===i.id);if(x&&x.status===i.status)x.status=PROXIMO[i.status]})));return d}));
+ if(!fila.length)$('producao').textContent='Nenhum pedido pendente.';
 }
 function iniciar(){
  const falha=e=>aviso('Sem acesso aos dados: '+e.message);
@@ -105,7 +133,9 @@ function iniciar(){
  onSnapshot(collection(db,'produtos'),s=>$('lista').replaceChildren(...s.docs.map(d=>{const l=document.createElement('div');l.append(`${d.data().nome} ${brl(d.data().preco)}`,btn('Excluir',()=>{if(confirm(`Excluir ${d.data().nome}?`))return deleteDoc(d.ref)}));return l})),falha);
  onSnapshot(collection(db,'produtos'),s=>$('menu').replaceChildren(...s.docs.map(d=>{const p=d.data();const b=btn('',()=>{
   if(!atual)return aviso('Abra uma comanda primeiro.');
-  return mudar(atual,l=>{const i=l.find(x=>x.nome===p.nome&&x.preco===p.preco);i?i.qtd++:l.push({...p,qtd:1})});
+  return mudar(atual,l=>{const setor=p.setor||'',status=setor?'novo':'',por=auth.currentUser.email;
+  const i=l.find(x=>x.nome===p.nome&&x.preco===p.preco&&(x.status||'')===status&&x.por===por);
+  i?i.qtd++:l.push({id:crypto.randomUUID(),nome:p.nome,preco:p.preco,setor,status,por,qtd:1})});
  });const n=document.createElement('span'),v=document.createElement('b');n.textContent=p.nome;v.textContent=brl(p.preco);b.append(n,v);return b})),falha);
  const hoje=new Date().toLocaleDateString('pt-BR');
  onSnapshot(query(collection(db,'vendas'),where('dia','==',hoje)),s=>{
@@ -119,7 +149,7 @@ onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('app').hidden=!u;if(u&&!inic
 
 $('sair').onclick=()=>signOut(auth).then(()=>location.reload());
 $('abrir').onsubmit=e=>{e.preventDefault();const n=$('num').value.trim().replace(/\D/g,'');e.target.reset();if(n)abrir(n).catch(x=>aviso(x.message))};
-$('novo').onsubmit=e=>{e.preventDefault();addDoc(collection(db,'produtos'),{nome:$('nome').value.trim(),preco:Math.round($('preco').value*100)}).catch(x=>aviso(x.message));e.target.reset()};
+$('novo').onsubmit=e=>{e.preventDefault();addDoc(collection(db,'produtos'),{nome:$('nome').value.trim(),preco:Math.round($('preco').value*100),setor:$('setor').value}).catch(x=>aviso(x.message));e.target.reset()};
 $('pagar').onclick=()=>{
  const n=atual;if(!n||!soma(comandas[n]))return aviso('Nada para cobrar.');
  if(!confirm(`Fechar a comanda ${n} em ${brl(soma(comandas[n]))}?`))return;
