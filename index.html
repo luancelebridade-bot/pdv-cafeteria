@@ -3,24 +3,33 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PDV da cafeteria</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f1f5f3;--card:#fff;--ink:#14302a;--line:#d3dfda;--main:#0f6b57;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1c19;--card:#1a2c27;--ink:#e8f2ee;--line:#30473f;--main:#5fc7a8;--on:#08201a}}
+:root{color-scheme:dark;--bg:#0c1a17;--card:#142923;--line:#28463d;--ink:#f3f7f4;--soft:#9db8ae;--gold:#f2b84b;--on:#1c1404}
 *{box-sizing:border-box}
-body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:640px;margin:auto;padding:0 14px 32px}
-h1{background:var(--main);color:var(--on);margin:0 -14px 14px;padding:18px;font-size:1.3rem}
-h2{font-size:1.1rem;margin:22px 0 8px}
-button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:3px 0}
-input,select{width:100%}
-form button,#nfc,#pagar{width:100%;background:var(--main);color:var(--on);border:0;font-weight:700}
-#abertas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-#abertas .ativa{background:var(--main);color:var(--on);font-weight:700}
-#itens div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 10px}
-#total{font-size:2.2rem;text-align:right;margin:10px 0}
-#pagar{padding:16px;font-size:1.1rem}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid button{min-height:84px;text-align:left;font-weight:700;border-left:6px solid var(--main)}
-#dia{background:var(--card);border-radius:12px;padding:16px;text-align:center}
+body{font:16px Sora,system-ui,sans-serif;background:radial-gradient(120% 50% at 50% 0,#1d4a3d,var(--bg) 70%) fixed,var(--bg);color:var(--ink);max-width:680px;margin:auto;padding:0 16px 40px}
+h1{font-size:1.7rem;font-weight:800;margin:0;padding:24px 0 16px}h1::before{content:"☕ "}
+h2{font-size:1rem;margin:28px 0 10px;color:var(--soft)}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:4px 0;transition:transform .1s}
+button:active{transform:scale(.96)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
+input{width:100%}
+form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;font-weight:800}
+#nfc{width:100%;padding:20px;font-weight:800;border:2px dashed var(--gold);color:var(--gold)}
+#abertas{display:flex;gap:8px;overflow-x:auto;margin:10px 0}#abertas button{flex:none;border-radius:99px}
+#abertas .ativa,#formas .ativa{background:var(--gold);color:var(--on);font-weight:800}
+#conta{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:4px 16px 16px;margin-top:14px;box-shadow:0 12px 30px #0006}
+#conta h2{color:var(--ink);margin-top:14px}
+#itens div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}
+#total{font-size:2.6rem;font-weight:800;color:var(--gold);text-align:right;margin:12px 0}
+#forma{display:none}#formas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pagar{padding:18px;font-size:1.1rem;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid button{min-height:104px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;font-weight:600;border-radius:20px}
+.grid b{color:var(--gold);font-size:1.25rem}
+#dia{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px;font-size:1rem}
+#dia div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+#dia div:first-child{grid-column:1/-1;font-size:1.3rem;font-weight:800;color:var(--gold)}
+#msg{color:var(--gold)}#msg:empty{display:none}
 [hidden]{display:none}
 </style>
 </head>
@@ -36,11 +45,14 @@ form button,#nfc,#pagar{width:100%;background:var(--main);color:var(--on);border
 <button id="nfc">Ativar leitura NFC</button>
 <form id="abrir"><input id="num" inputmode="numeric" placeholder="Número da comanda" required> <button>Abrir</button></form>
 <div id="abertas"></div>
+<div id="conta">
 <h2 id="titulo">Nenhuma comanda escolhida</h2>
 <div id="itens"></div>
 <h3 id="total"></h3>
 <select id="forma"><option>Débito</option><option>Crédito</option><option>Pix</option><option>Dinheiro</option></select>
+<div id="formas"></div>
 <button id="pagar">Fechar como paga</button>
+</div>
 <h2>Produtos</h2>
 <div id="menu" class="grid"></div>
 <form id="novo"><input id="nome" placeholder="Novo produto" required> <input id="preco" type="number" step="0.01" min="0.01" placeholder="Preço" required> <button>Cadastrar</button></form>
@@ -84,10 +96,10 @@ function desenhar(){
 function iniciar(){
  const falha=e=>aviso('Sem acesso aos dados: '+e.message);
  onSnapshot(collection(db,'comandas'),s=>{comandas={};s.forEach(d=>comandas[d.id]=d.data().itens);if(!comandas[atual])atual=null;desenhar()},falha);
- onSnapshot(collection(db,'produtos'),s=>$('menu').replaceChildren(...s.docs.map(d=>{const p=d.data();return btn(`${p.nome} ${brl(p.preco)}`,()=>{
+ onSnapshot(collection(db,'produtos'),s=>$('menu').replaceChildren(...s.docs.map(d=>{const p=d.data();const b=btn('',()=>{
   if(!atual)return aviso('Abra uma comanda primeiro.');
   return mudar(atual,l=>{const i=l.find(x=>x.nome===p.nome&&x.preco===p.preco);i?i.qtd++:l.push({...p,qtd:1})});
- })})),falha);
+ });const n=document.createElement('span'),v=document.createElement('b');n.textContent=p.nome;v.textContent=brl(p.preco);b.append(n,v);return b})),falha);
  const hoje=new Date().toLocaleDateString('pt-BR');
  onSnapshot(query(collection(db,'vendas'),where('dia','==',hoje)),s=>{
   const v=s.docs.map(d=>d.data()),tot=l=>brl(l.reduce((a,x)=>a+x.valor,0));
@@ -95,6 +107,7 @@ function iniciar(){
  },falha);
 }
 let iniciado=false;
+[...$('forma').options].forEach((o,i)=>{const b=btn(o.value,()=>{$('forma').value=o.value;[...$('formas').children].forEach(x=>x.className=x===b?'ativa':'')});if(!i)b.className='ativa';$('formas').append(b)});
 onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('app').hidden=!u;if(u&&!iniciado){iniciado=true;iniciar()}});
 
 $('abrir').onsubmit=e=>{e.preventDefault();const n=$('num').value.trim().replace(/\D/g,'');e.target.reset();if(n)abrir(n).catch(x=>aviso(x.message))};
