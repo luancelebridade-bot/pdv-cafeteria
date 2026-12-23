@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDV da cafeteria</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px system-ui,sans-serif;max-width:600px;margin:auto;padding:16px}
+button,input,select{font:inherit;padding:10px;margin:3px 0;border-radius:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>PDV da cafeteria</h1>
+<p id="msg" role="status"></p>
+<form id="login">
+<input id="email" type="email" placeholder="E-mail" required>
+<input id="senha" type="password" placeholder="Senha" required>
+<button>Entrar</button>
+</form>
+<div id="app" hidden>
+<button id="nfc">Ativar leitura NFC</button>
+<form id="abrir"><input id="num" inputmode="numeric" placeholder="Número da comanda" required> <button>Abrir</button></form>
+<div id="abertas"></div>
+<h2 id="titulo">Nenhuma comanda escolhida</h2>
+<div id="itens"></div>
+<h3 id="total"></h3>
+<select id="forma"><option>Débito</option><option>Crédito</option><option>Pix</option><option>Dinheiro</option></select>
+<button id="pagar">Fechar como paga</button>
+<h2>Produtos</h2>
+<div id="menu" class="grid"></div>
+<form id="novo"><input id="nome" placeholder="Novo produto" required> <input id="preco" type="number" step="0.01" min="0.01" placeholder="Preço" required> <button>Cadastrar</button></form>
+<h2 id="dia"></h2>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,setDoc,addDoc,getDoc,onSnapshot,runTransaction,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Configuração do projeto Firebase
+const config={apiKey:"AIzaSyAlrv7t6Y5vaIVIlgrUHUVxqsbVUHl2y5s",authDomain:"pdv-cafeteria-981a8.firebaseapp.com",projectId:"pdv-cafeteria-981a8",appId:"1:674144324338:web:574b0a992bdcff4b565e6b"};
+
+const $=id=>document.getElementById(id);
+const aviso=t=>$('msg').textContent=t;
+if(!config.apiKey){aviso('Falta colar a configuração do Firebase no arquivo.');throw new Error('sem config')}
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const soma=l=>l.reduce((s,i)=>s+i.preco*i.qtd,0);
+let comandas={},atual=null;
+const btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>Promise.resolve(fn()).catch(e=>aviso('Não salvou: '+e.message));return b};
+
+$('login').onsubmit=e=>{e.preventDefault();signInWithEmailAndPassword(auth,$('email').value,$('senha').value).catch(()=>aviso('E-mail ou senha incorretos.'))};
+
+async function abrir(n){
+ const r=doc(db,'comandas',n);
+ await runTransaction(db,async t=>{if(!(await t.get(r)).exists())t.set(r,{itens:[]})});
+ atual=n;desenhar();
+}
+async function mudar(n,fn){
+ const r=doc(db,'comandas',n);
+ await runTransaction(db,async t=>{const s=await t.get(r);if(!s.exists())throw new Error('comanda já fechada');const l=s.data().itens;fn(l);t.update(r,{itens:l.filter(i=>i.qtd>0)})});
+}
+function desenhar(){
+ $('abertas').replaceChildren(...Object.keys(comandas).map(n=>btn('Comanda '+n,()=>{atual=n;desenhar()})));
+ const l=comandas[atual]||[];
+ $('titulo').textContent=atual?'Comanda '+atual:'Nenhuma comanda escolhida';
+ $('itens').replaceChildren(...l.map(i=>{const d=document.createElement('div');d.append(`${i.qtd}× ${i.nome} ${brl(i.preco*i.qtd)} `,btn('Tirar 1',()=>mudar(atual,x=>x.find(y=>y.nome===i.nome&&y.preco===i.preco).qtd--)));return d}));
+ $('total').textContent=brl(soma(l));
+}
+function iniciar(){
+ const falha=e=>aviso('Sem acesso aos dados: '+e.message);
+ onSnapshot(collection(db,'comandas'),s=>{comandas={};s.forEach(d=>comandas[d.id]=d.data().itens);if(!comandas[atual])atual=null;desenhar()},falha);
+ onSnapshot(collection(db,'produtos'),s=>$('menu').replaceChildren(...s.docs.map(d=>{const p=d.data();return btn(`${p.nome} ${brl(p.preco)}`,()=>{
+  if(!atual)return aviso('Abra uma comanda primeiro.');
+  return mudar(atual,l=>{const i=l.find(x=>x.nome===p.nome&&x.preco===p.preco);i?i.qtd++:l.push({...p,qtd:1})});
+ })})),falha);
+ const hoje=new Date().toLocaleDateString('pt-BR');
+ onSnapshot(query(collection(db,'vendas'),where('dia','==',hoje)),s=>$('dia').textContent='Vendas de hoje: '+brl(s.docs.reduce((a,d)=>a+d.data().valor,0)),falha);
+}
+let iniciado=false;
+onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('app').hidden=!u;if(u&&!iniciado){iniciado=true;iniciar()}});
+
+$('abrir').onsubmit=e=>{e.preventDefault();const n=$('num').value.trim().replace(/\D/g,'');e.target.reset();if(n)abrir(n).catch(x=>aviso(x.message))};
+$('novo').onsubmit=e=>{e.preventDefault();addDoc(collection(db,'produtos'),{nome:$('nome').value.trim(),preco:Math.round($('preco').value*100)}).catch(x=>aviso(x.message));e.target.reset()};
+$('pagar').onclick=()=>{
+ const n=atual;if(!n||!soma(comandas[n]))return aviso('Nada para cobrar.');
+ if(!confirm(`Fechar a comanda ${n} em ${brl(soma(comandas[n]))}?`))return;
+ const r=doc(db,'comandas',n);
+ runTransaction(db,async t=>{const s=await t.get(r);if(!s.exists())throw new Error('comanda já fechada');const l=s.data().itens;
+  t.set(doc(collection(db,'vendas')),{comanda:n,itens:l,valor:soma(l),forma:$('forma').value,dia:new Date().toLocaleDateString('pt-BR')});t.delete(r)})
+ .then(()=>aviso(`Comanda ${n} paga.`)).catch(x=>aviso(x.message));
+};
+$('nfc').onclick=async()=>{
+ if(!('NDEFReader' in window))return aviso('NFC só funciona no Chrome do Android.');
+ try{
+  const leitor=new NDEFReader();await leitor.scan();aviso('NFC ativo. Aproxime a pulseira.');$('nfc').disabled=true;
+  leitor.onreadingerror=()=>aviso('Não consegui ler essa pulseira.');
+  leitor.onreading=async({serialNumber:id})=>{
+   if(!id)return aviso('Essa pulseira não informa um código.');
+   const r=doc(db,'pulseiras',id);
+   try{
+    const s=await getDoc(r);let n=s.data()?.numero;
+    if(!n){n=(prompt('Pulseira nova. Qual o número dela?')||'').replace(/\D/g,'');if(!n)return;await setDoc(r,{numero:n})}
+    await abrir(n);aviso('Comanda '+n+' aberta.');
+   }catch(x){aviso(x.message)}
+  };
+ }catch{aviso('Ligue o NFC do celular e permita o acesso.')}
+};
+</script>
+</body>
+</html>
