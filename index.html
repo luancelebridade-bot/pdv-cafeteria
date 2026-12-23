@@ -4,10 +4,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PDV da cafeteria</title>
 <style>
-:root{color-scheme:light dark}
-body{font:16px system-ui,sans-serif;max-width:600px;margin:auto;padding:16px}
-button,input,select{font:inherit;padding:10px;margin:3px 0;border-radius:8px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:root{color-scheme:light dark;--bg:#f1f5f3;--card:#fff;--ink:#14302a;--line:#d3dfda;--main:#0f6b57;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1c19;--card:#1a2c27;--ink:#e8f2ee;--line:#30473f;--main:#5fc7a8;--on:#08201a}}
+*{box-sizing:border-box}
+body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:640px;margin:auto;padding:0 14px 32px}
+h1{background:var(--main);color:var(--on);margin:0 -14px 14px;padding:18px;font-size:1.3rem}
+h2{font-size:1.1rem;margin:22px 0 8px}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:3px 0}
+input,select{width:100%}
+form button,#nfc,#pagar{width:100%;background:var(--main);color:var(--on);border:0;font-weight:700}
+#abertas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#abertas .ativa{background:var(--main);color:var(--on);font-weight:700}
+#itens div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 10px}
+#total{font-size:2.2rem;text-align:right;margin:10px 0}
+#pagar{padding:16px;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{min-height:84px;text-align:left;font-weight:700;border-left:6px solid var(--main)}
+#dia{background:var(--card);border-radius:12px;padding:16px;text-align:center}
 [hidden]{display:none}
 </style>
 </head>
@@ -62,7 +75,7 @@ async function mudar(n,fn){
  await runTransaction(db,async t=>{const s=await t.get(r);if(!s.exists())throw new Error('comanda já fechada');const l=s.data().itens;fn(l);t.update(r,{itens:l.filter(i=>i.qtd>0)})});
 }
 function desenhar(){
- $('abertas').replaceChildren(...Object.keys(comandas).map(n=>btn('Comanda '+n,()=>{atual=n;desenhar()})));
+ $('abertas').replaceChildren(...Object.keys(comandas).map(n=>Object.assign(btn('Comanda '+n,()=>{atual=n;desenhar()}),{className:n===atual?'ativa':''})));
  const l=comandas[atual]||[];
  $('titulo').textContent=atual?'Comanda '+atual:'Nenhuma comanda escolhida';
  $('itens').replaceChildren(...l.map(i=>{const d=document.createElement('div');d.append(`${i.qtd}× ${i.nome} ${brl(i.preco*i.qtd)} `,btn('Tirar 1',()=>mudar(atual,x=>x.find(y=>y.nome===i.nome&&y.preco===i.preco).qtd--)));return d}));
