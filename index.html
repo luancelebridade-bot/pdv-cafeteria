@@ -8,15 +8,13 @@
 :root{color-scheme:light;--bg:#f3e9d7;--card:#fffaf0;--line:#d9c3a0;--ink:#14284b;--soft:#5b6478;--gold:#14284b;--on:#fff4de;--madeira:#8a5a2b}
 *{box-sizing:border-box}
 body{font:16px Sora,system-ui,sans-serif;background:radial-gradient(120% 45% at 50% 0,#ffdfa6,var(--bg) 70%) fixed,var(--bg);color:var(--ink);max-width:680px;margin:auto;padding:0 16px 40px}
-h1{font-size:1.7rem;font-weight:800;margin:0;padding:24px 0 16px}h1 small{display:block;font:400 .8rem Sora,sans-serif;letter-spacing:.04em;color:var(--madeira)}
-h1::after{content:"";display:block;height:14px;margin-top:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='14'%3E%3Cpath d='M0 7Q12-3 24 7T48 7' fill='none' stroke='%2314284b' stroke-width='3'/%3E%3C/svg%3E")}
+header{margin:0 -16px 12px;background:linear-gradient(#6d93bd,#f6b877);border-radius:0 0 28px 28px;overflow:hidden}header svg{display:block;width:100%;height:auto}
+h1{font-size:1.9rem;font-weight:800;margin:0;padding:4px 16px 14px;background:var(--bg);text-align:center}h1 small{display:block;font:400 .85rem Sora,sans-serif;color:var(--madeira)}
 h2{font-size:1rem;margin:28px 0 10px;color:var(--soft)}
 button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:4px 0;transition:transform .1s}
 button:active{transform:scale(.96)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
-input,#setor{width:100%}
+input{width:100%}
 select{font:inherit;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-#abas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}#abas .ativa{background:var(--gold);color:var(--on)}
-.pedido{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--madeira);border-radius:14px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
 form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;font-weight:800}
 #nfc{width:100%;padding:20px;font-weight:800;border:2px dashed var(--gold);color:var(--gold)}
 #abertas{display:flex;gap:8px;overflow-x:auto;margin:10px 0}#abertas button{flex:none;border-radius:99px}
@@ -35,11 +33,20 @@ form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;fo
 #dia div:first-child{grid-column:1/-1;font-size:1.3rem;font-weight:800;color:var(--gold)}
 #msg{color:var(--gold)}#msg:empty{display:none}
 [hidden]{display:none}
-#gerir{display:none}.admin #gerir{display:block}#lista div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#gerir{display:none}.admin #gerir{display:block}#lista div{display:flex;align-items:center;gap:8px}#lista span,#itens span{flex:1}
 </style>
 </head>
 <body>
+<header>
+<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Cristo Redentor sobre o Corcovado, com o Pão de Açúcar ao fundo">
+<circle cx="318" cy="62" r="24" fill="#ffd27a"/>
+<path d="M0 170V128Q22 118 34 92Q47 66 60 92Q70 118 92 126L120 170Z" fill="#3d5a80"/>
+<path d="M90 170Q150 150 176 112Q190 88 200 88Q212 88 228 114Q258 156 340 170Z" fill="#14284b"/>
+<g fill="#fff4de"><circle cx="200" cy="29" r="6"/><path d="M194 36H206L209 82H191Z"/><path d="M160 41L194 37H206L240 41L239 47L206 49H194L161 47Z"/><path d="M192 82H208V90H192Z"/></g>
+<path d="M0 154Q25 142 50 154T100 154T150 154T200 154T250 154T300 154T350 154T400 154V170H0Z" fill="#f3e9d7"/>
+</svg>
 <h1>Carioca Café<small>Foz do Iguaçu</small></h1>
+</header>
 <p id="msg" role="status"></p>
 <form id="login">
 <input id="email" type="email" placeholder="E-mail" required>
@@ -47,8 +54,6 @@ form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;fo
 <button>Entrar</button>
 </form>
 <div id="app" hidden>
-<nav id="abas"></nav>
-<section id="producao" hidden></section>
 <div id="salao">
 <button id="nfc">Ativar leitura NFC</button>
 <form id="abrir"><input id="num" inputmode="numeric" placeholder="Número da comanda" required> <button>Abrir</button></form>
@@ -65,7 +70,7 @@ form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;fo
 <div id="menu" class="grid"></div>
 <div id="gerir">
 <h2>Gerenciar produtos</h2>
-<form id="novo"><input id="nome" placeholder="Novo produto" required> <input id="preco" type="number" step="0.01" min="0.01" placeholder="Preço" required> <select id="setor"><option value="">Balcão (não vai para preparo)</option><option value="cozinha">Cozinha</option><option value="bar">Bar</option></select> <button>Cadastrar</button></form>
+<form id="novo"><input id="nome" placeholder="Novo produto" required> <input id="preco" type="number" step="0.01" min="0.01" placeholder="Preço" required> <button>Cadastrar</button></form>
 <div id="lista"></div>
 </div>
 </div>
@@ -104,38 +109,32 @@ function desenhar(){
  $('abertas').replaceChildren(...Object.keys(comandas).map(n=>Object.assign(btn('Comanda '+n,()=>{atual=n;desenhar()}),{className:n===atual?'ativa':''})));
  const l=comandas[atual]||[];
  $('titulo').textContent=atual?'Comanda '+atual:'Nenhuma comanda escolhida';
- $('itens').replaceChildren(...l.map(i=>{const d=document.createElement('div');d.append(`${i.qtd}× ${i.nome} ${brl(i.preco*i.qtd)}${i.status?' · '+NOMES[i.status]:''} `,btn('Tirar 1',()=>tirar(atual,i)));return d}));
+ $('itens').replaceChildren(...l.map(i=>{const d=document.createElement('div'),t=document.createElement('span');t.textContent=`${i.qtd}× ${i.nome} ${brl(i.preco*i.qtd)}`;
+  d.append(t,btn('Tirar 1',()=>tirar(atual,i,1)),btn('Excluir',()=>{if(confirm(`Excluir ${i.nome} desta comanda?`))return tirar(atual,i,i.qtd)}));
+  if(document.body.classList.contains('admin'))d.append(btn('Editar',()=>{const c=pedirPreco(i.nome,i.preco),n=atual;if(c)return mudar(n,l=>{const x=l.find(y=>mesmo(y,i));if(x)x.preco=c})}));
+  return d}));
  $('total').textContent=brl(soma(l));
- producao();
 }
-const NOMES={novo:'Novo pedido',preparo:'Em preparação',pronto:'Pronto',entregue:'Entregue'};
-const PROXIMO={novo:'preparo',preparo:'pronto',pronto:'entregue'};
 const mesmo=(a,b)=>b.id?a.id===b.id:a.nome===b.nome&&a.preco===b.preco;
-function tirar(n,item){
- return mudar(n,l=>{const i=l.find(x=>mesmo(x,item));if(!i)return;
-  if(i.status&&i.status!=='novo'){
-   if(!document.body.classList.contains('admin'))throw new Error('item já em preparo: chame o administrador');
-  }
-  i.qtd--});
+function tirar(n,item,qtd){
+ return mudar(n,l=>{const i=l.find(x=>mesmo(x,item));if(i)i.qtd-=qtd});
 }
-let aba='salao';
-function producao(){
- $('salao').hidden=aba!=='salao';$('producao').hidden=aba==='salao';
- $('abas').replaceChildren(...[['salao','Salão'],['cozinha','Cozinha'],['bar','Bar']].map(([v,t])=>Object.assign(btn(t,()=>{aba=v;producao()}),{className:v===aba?'ativa':''})));
- const fila=Object.entries(comandas).flatMap(([n,l])=>l.filter(i=>i.setor===aba&&PROXIMO[i.status]).map(i=>[n,i]));
- $('producao').replaceChildren(...fila.map(([n,i])=>{const d=document.createElement('div');d.className='pedido';
-  d.append(`Comanda ${n}: ${i.qtd}× ${i.nome} (${NOMES[i.status]})`,btn(NOMES[PROXIMO[i.status]],()=>mudar(n,l=>{const x=l.find(y=>y.id===i.id);if(x&&x.status===i.status)x.status=PROXIMO[i.status]})));return d}));
- if(!fila.length)$('producao').textContent='Nenhum pedido pendente.';
+function pedirPreco(nome,atualC){
+ const t=prompt(`Novo valor de ${nome} (R$):`,(atualC/100).toFixed(2).replace('.',','));
+ if(t===null)return;
+ const c=Math.round(Number(t.trim().replace(',','.'))*100);
+ if(!(c>0))return aviso('Valor inválido. Exemplo: 4,50');
+ return c;
 }
 function iniciar(){
  const falha=e=>aviso('Sem acesso aos dados: '+e.message);
  onSnapshot(collection(db,'comandas'),s=>{comandas={};s.forEach(d=>comandas[d.id]=d.data().itens);if(!comandas[atual])atual=null;desenhar()},falha);
- onSnapshot(collection(db,'produtos'),s=>$('lista').replaceChildren(...s.docs.map(d=>{const l=document.createElement('div');l.append(`${d.data().nome} ${brl(d.data().preco)}`,btn('Excluir',()=>{if(confirm(`Excluir ${d.data().nome}?`))return deleteDoc(d.ref)}));return l})),falha);
+ onSnapshot(collection(db,'produtos'),s=>$('lista').replaceChildren(...s.docs.map(d=>{const l=document.createElement('div');const t=document.createElement('span');t.textContent=`${d.data().nome} ${brl(d.data().preco)}`;l.append(t,btn('Editar valor',()=>{const c=pedirPreco(d.data().nome,d.data().preco);if(c)return setDoc(d.ref,{preco:c},{merge:true})}),btn('Excluir',()=>{if(confirm(`Excluir ${d.data().nome}?`))return deleteDoc(d.ref)}));return l})),falha);
  onSnapshot(collection(db,'produtos'),s=>$('menu').replaceChildren(...s.docs.map(d=>{const p=d.data();const b=btn('',()=>{
   if(!atual)return aviso('Abra uma comanda primeiro.');
-  return mudar(atual,l=>{const setor=p.setor||'',status=setor?'novo':'',por=auth.currentUser.email;
-  const i=l.find(x=>x.nome===p.nome&&x.preco===p.preco&&(x.status||'')===status&&x.por===por);
-  i?i.qtd++:l.push({id:crypto.randomUUID(),nome:p.nome,preco:p.preco,setor,status,por,qtd:1})});
+  return mudar(atual,l=>{const por=auth.currentUser.email;
+  const i=l.find(x=>x.nome===p.nome&&x.preco===p.preco&&x.por===por);
+  i?i.qtd++:l.push({id:crypto.randomUUID(),nome:p.nome,preco:p.preco,por,qtd:1})});
  });const n=document.createElement('span'),v=document.createElement('b');n.textContent=p.nome;v.textContent=brl(p.preco);b.append(n,v);return b})),falha);
  const hoje=new Date().toLocaleDateString('pt-BR');
  onSnapshot(query(collection(db,'vendas'),where('dia','==',hoje)),s=>{
@@ -145,11 +144,11 @@ function iniciar(){
 }
 let iniciado=false;
 [...$('forma').options].forEach((o,i)=>{const b=btn(o.value,()=>{$('forma').value=o.value;[...$('formas').children].forEach(x=>x.className=x===b?'ativa':'')});if(!i)b.className='ativa';$('formas').append(b)});
-onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('app').hidden=!u;if(u&&!iniciado){iniciado=true;iniciar();getDoc(doc(db,'equipe',u.uid)).then(d=>document.body.classList.toggle('admin',d.data()?.admin===true)).catch(()=>{})}});
+onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('app').hidden=!u;if(u&&!iniciado){iniciado=true;iniciar();getDoc(doc(db,'equipe',u.uid)).then(d=>document.body.classList.toggle('admin',d.data()?.admin===true)).then(()=>desenhar()).catch(()=>{})}});
 
 $('sair').onclick=()=>signOut(auth).then(()=>location.reload());
 $('abrir').onsubmit=e=>{e.preventDefault();const n=$('num').value.trim().replace(/\D/g,'');e.target.reset();if(n)abrir(n).catch(x=>aviso(x.message))};
-$('novo').onsubmit=e=>{e.preventDefault();addDoc(collection(db,'produtos'),{nome:$('nome').value.trim(),preco:Math.round($('preco').value*100),setor:$('setor').value}).catch(x=>aviso(x.message));e.target.reset()};
+$('novo').onsubmit=e=>{e.preventDefault();addDoc(collection(db,'produtos'),{nome:$('nome').value.trim(),preco:Math.round($('preco').value*100)}).catch(x=>aviso(x.message));e.target.reset()};
 $('pagar').onclick=()=>{
  const n=atual;if(!n||!soma(comandas[n]))return aviso('Nada para cobrar.');
  if(!confirm(`Fechar a comanda ${n} em ${brl(soma(comandas[n]))}?`))return;
