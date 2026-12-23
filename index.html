@@ -31,6 +31,7 @@ form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;fo
 #dia div:first-child{grid-column:1/-1;font-size:1.3rem;font-weight:800;color:var(--gold)}
 #msg{color:var(--gold)}#msg:empty{display:none}
 [hidden]{display:none}
+#gerir{display:none}.admin #gerir{display:block}#lista div{display:flex;justify-content:space-between;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -55,13 +56,18 @@ form button,#pagar{width:100%;background:var(--gold);color:var(--on);border:0;fo
 </div>
 <h2>Produtos</h2>
 <div id="menu" class="grid"></div>
+<div id="gerir">
+<h2>Gerenciar produtos</h2>
 <form id="novo"><input id="nome" placeholder="Novo produto" required> <input id="preco" type="number" step="0.01" min="0.01" placeholder="Preço" required> <button>Cadastrar</button></form>
+<div id="lista"></div>
+</div>
+<button id="sair">Sair da conta</button>
 <h2 id="dia"></h2>
 </div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,collection,setDoc,addDoc,getDoc,onSnapshot,runTransaction,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,setDoc,addDoc,deleteDoc,getDoc,onSnapshot,runTransaction,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Configuração do projeto Firebase
 const config={apiKey:"AIzaSyAlrv7t6Y5vaIVIlgrUHUVxqsbVUHl2y5s",authDomain:"pdv-cafeteria-981a8.firebaseapp.com",projectId:"pdv-cafeteria-981a8",appId:"1:674144324338:web:574b0a992bdcff4b565e6b"};
@@ -96,6 +102,7 @@ function desenhar(){
 function iniciar(){
  const falha=e=>aviso('Sem acesso aos dados: '+e.message);
  onSnapshot(collection(db,'comandas'),s=>{comandas={};s.forEach(d=>comandas[d.id]=d.data().itens);if(!comandas[atual])atual=null;desenhar()},falha);
+ onSnapshot(collection(db,'produtos'),s=>$('lista').replaceChildren(...s.docs.map(d=>{const l=document.createElement('div');l.append(`${d.data().nome} ${brl(d.data().preco)}`,btn('Excluir',()=>{if(confirm(`Excluir ${d.data().nome}?`))return deleteDoc(d.ref)}));return l})),falha);
  onSnapshot(collection(db,'produtos'),s=>$('menu').replaceChildren(...s.docs.map(d=>{const p=d.data();const b=btn('',()=>{
   if(!atual)return aviso('Abra uma comanda primeiro.');
   return mudar(atual,l=>{const i=l.find(x=>x.nome===p.nome&&x.preco===p.preco);i?i.qtd++:l.push({...p,qtd:1})});
@@ -108,8 +115,9 @@ function iniciar(){
 }
 let iniciado=false;
 [...$('forma').options].forEach((o,i)=>{const b=btn(o.value,()=>{$('forma').value=o.value;[...$('formas').children].forEach(x=>x.className=x===b?'ativa':'')});if(!i)b.className='ativa';$('formas').append(b)});
-onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('app').hidden=!u;if(u&&!iniciado){iniciado=true;iniciar()}});
+onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('app').hidden=!u;if(u&&!iniciado){iniciado=true;iniciar();getDoc(doc(db,'equipe',u.uid)).then(d=>document.body.classList.toggle('admin',d.data()?.admin===true)).catch(()=>{})}});
 
+$('sair').onclick=()=>signOut(auth).then(()=>location.reload());
 $('abrir').onsubmit=e=>{e.preventDefault();const n=$('num').value.trim().replace(/\D/g,'');e.target.reset();if(n)abrir(n).catch(x=>aviso(x.message))};
 $('novo').onsubmit=e=>{e.preventDefault();addDoc(collection(db,'produtos'),{nome:$('nome').value.trim(),preco:Math.round($('preco').value*100)}).catch(x=>aviso(x.message));e.target.reset()};
 $('pagar').onclick=()=>{
