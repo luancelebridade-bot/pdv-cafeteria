@@ -89,7 +89,10 @@ function iniciar(){
   return mudar(atual,l=>{const i=l.find(x=>x.nome===p.nome&&x.preco===p.preco);i?i.qtd++:l.push({...p,qtd:1})});
  })})),falha);
  const hoje=new Date().toLocaleDateString('pt-BR');
- onSnapshot(query(collection(db,'vendas'),where('dia','==',hoje)),s=>$('dia').textContent='Vendas de hoje: '+brl(s.docs.reduce((a,d)=>a+d.data().valor,0)),falha);
+ onSnapshot(query(collection(db,'vendas'),where('dia','==',hoje)),s=>{
+  const v=s.docs.map(d=>d.data()),tot=l=>brl(l.reduce((a,x)=>a+x.valor,0));
+  $('dia').replaceChildren(...['Vendas de hoje: '+tot(v),...['Pix','Dinheiro','Débito','Crédito'].map(f=>f+': '+tot(v.filter(x=>x.forma===f)))].map(t=>{const e=document.createElement('div');e.textContent=t;return e}));
+ },falha);
 }
 let iniciado=false;
 onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('app').hidden=!u;if(u&&!iniciado){iniciado=true;iniciar()}});
